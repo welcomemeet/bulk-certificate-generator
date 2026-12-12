@@ -280,3 +280,17 @@ async def validate_import(file: UploadFile = File(...)):
         "duplicates": duplicates,
         "total": len(rows),
     }
+
+
+# Vercel invokes the ASGI function below /api/index. These aliases keep
+# server-side routes reachable without relying on rewrite path rewriting.
+app.add_api_route("/api/index/health", health, methods=["GET"])
+app.add_api_route("/api/index", root, methods=["GET"])
+app.add_api_route("/api/index/api/v1/jobs", list_jobs, methods=["GET"])
+app.add_api_route("/api/index/api/v1/jobs", create_job, methods=["POST"], status_code=202)
+app.add_api_route("/api/index/api/v1/jobs/{job_id}", get_job_status, methods=["GET"])
+app.add_api_route("/api/index/api/v1/jobs/{job_id}", delete_job, methods=["DELETE"], status_code=204)
+app.add_api_route("/api/index/api/v1/jobs/{job_id}/download", download_job_zip, methods=["GET"])
+app.add_api_route("/api/index/api/v1/certificates/{certificate_id}/download", download_certificate, methods=["GET"])
+app.add_api_route("/api/index/api/v1/verify/{verification_id}", verify_certificate, methods=["GET"])
+app.add_api_route("/api/index/api/v1/validate-import", validate_import, methods=["POST"])

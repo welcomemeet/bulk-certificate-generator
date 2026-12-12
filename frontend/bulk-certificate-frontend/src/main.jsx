@@ -7,7 +7,7 @@ import {
 import "./index.css";
 
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL;
-const API_BASE = (configuredApiBase || (import.meta.env.PROD ? "" : "http://127.0.0.1:8000")).replace(/\/$/, "");
+const API_BASE = (configuredApiBase || (import.meta.env.PROD ? "/api/index" : "http://127.0.0.1:8000")).replace(/\/$/, "");
 
 const emptyRecipient = () => ({ name: "", email: "", course_name: "" });
 
