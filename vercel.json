@@ -14,11 +14,11 @@
     },
     {
       "source": "/health",
-      "destination": "/api/index"
+      "destination": "/api/index/health"
     },
     {
       "source": "/docs",
-      "destination": "/api/index"
+      "destination": "/api/index/docs"
     },
     {
       "source": "/openapi.json",
