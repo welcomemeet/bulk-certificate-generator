@@ -205,3 +205,26 @@ def test_individual_certificate_failure_isolated(
         certificates[1]["certificate_status"]
         == "completed"
     )
+
+
+def test_verification_endpoint(client, test_session_factory):
+    response = client.post("/api/v1/jobs", json=sample_payload())
+    job_id = response.json()["job_id"]
+    process_job(job_id, session_factory=test_session_factory)
+
+    status = client.get(f"/api/v1/jobs/{job_id}")
+    verification_id = status.json()["certificates"][0]["verification_id"]
+
+    verification = client.get(f"/api/v1/verify/{verification_id}")
+    assert verification.status_code == 200
+    assert verification.json()["valid"] is True
+    assert "recipient_email" not in verification.json()
+
+
+def test_csv_import_validation(client):
+    response = client.post(
+        "/api/v1/validate-import",
+        files={"file": ("recipients.csv", b"name,email,course_name\nAlice,a@example.com,AI\n", "text/csv")},
+    )
+    assert response.status_code == 200
+    assert len(response.json()["valid"]) == 1

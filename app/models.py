@@ -1,7 +1,7 @@
 from datetime import datetime
 from enum import Enum
 
-from sqlalchemy import DateTime, Enum as SAEnum, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, Enum as SAEnum, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
@@ -27,6 +27,9 @@ class GenerationJob(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     event_name: Mapped[str] = mapped_column(String(200))
     issuer_name: Mapped[str] = mapped_column(String(200))
+    organization_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    template_name: Mapped[str] = mapped_column(String(50), default="modern_professional")
+    orientation: Mapped[str] = mapped_column(String(20), default="landscape")
     total_count: Mapped[int] = mapped_column(Integer)
     success_count: Mapped[int] = mapped_column(Integer, default=0)
     failure_count: Mapped[int] = mapped_column(Integer, default=0)
@@ -54,6 +57,9 @@ class Certificate(Base):
     recipient_name: Mapped[str] = mapped_column(String(200))
     recipient_email: Mapped[str] = mapped_column(String(320))
     course_name: Mapped[str] = mapped_column(String(300))
+    verification_id: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    issue_date: Mapped[str] = mapped_column(String(30), default=datetime.utcnow().strftime("%Y-%m-%d"))
+    revoked: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     certificate_status: Mapped[CertificateStatus] = mapped_column(
         SAEnum(CertificateStatus), default=CertificateStatus.PENDING, nullable=False
     )

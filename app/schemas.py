@@ -22,6 +22,10 @@ class GenerationRequest(BaseModel):
     event_name: str = Field(min_length=2, max_length=200)
     issuer_name: str = Field(min_length=2, max_length=200)
     recipients: list[RecipientInput] = Field(min_length=1, max_length=5000)
+    template_name: str = Field(default="modern_professional", pattern="^(modern_professional|elegant_gold|minimal_academic)$")
+    orientation: str = Field(default="landscape", pattern="^(landscape|portrait)$")
+    organization_name: str | None = Field(default=None, max_length=200)
+    issue_date: str | None = Field(default=None, max_length=30)
 
     @field_validator("event_name", "issuer_name")
     @classmethod
@@ -48,6 +52,9 @@ class CertificateResult(BaseModel):
     certificate_status: CertificateStatus
     file_path: str | None
     error_message: str | None
+    verification_id: str
+    issue_date: str
+    revoked: bool = False
 
 
 class JobStatusResponse(BaseModel):

@@ -1,3 +1,4 @@
+import secrets
 from sqlalchemy.orm import Session
 
 from .certificate_generator import (
@@ -78,6 +79,11 @@ def process_job(
                     ),
                     event_name=job.event_name,
                     issuer_name=job.issuer_name,
+                    verification_id=certificate.verification_id,
+                    template_name=job.template_name,
+                    orientation=job.orientation,
+                    organization_name=job.organization_name,
+                    issue_date=certificate.issue_date,
                 )
 
                 # Mark certificate successful
