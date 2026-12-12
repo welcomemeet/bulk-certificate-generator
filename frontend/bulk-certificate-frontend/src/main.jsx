@@ -7,7 +7,24 @@ import {
 import "./index.css";
 
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL;
-const API_BASE = (configuredApiBase || (import.meta.env.PROD ? "/api/index" : "http://127.0.0.1:8000")).replace(/\/$/, "");
+const API_BASE = (
+  configuredApiBase ||
+  (import.meta.env.PROD
+    ? "https://certiflow-platform.vercel.app"
+    : "http://127.0.0.1:8000")
+).replace(/\/$/, "");
+
+async function responseJson(response) {
+  const body = await response.text();
+  try {
+    return body ? JSON.parse(body) : {};
+  } catch {
+    const preview = body.replace(/\s+/g, " ").slice(0, 100);
+    throw new Error(
+      `The API returned a non-JSON response (HTTP ${response.status}). ${preview || "Check that the backend is deployed and reachable."}`
+    );
+  }
+}
 
 const emptyRecipient = () => ({ name: "", email: "", course_name: "" });
 
@@ -36,9 +53,11 @@ function App() {
   const loadJobs = async () => {
     try {
       const response = await fetch(`${API_BASE}/api/v1/jobs`);
-      if (response.ok) setJobs(await response.json());
-    } catch {
+      if (response.ok) setJobs(await responseJson(response));
+      else setError(`Could not load jobs (HTTP ${response.status}).`);
+    } catch (err) {
       setJobs([]);
+      setError(err.message);
     }
   };
 
@@ -49,9 +68,14 @@ function App() {
     const pending = job.status === "pending" || job.status === "processing";
     if (!pending) return;
     const timer = setTimeout(async () => {
-      const response = await fetch(`${API_BASE}/api/v1/jobs/${job.job_id}`);
-      if (response.ok) setJob(await response.json());
-      loadJobs();
+      try {
+        const response = await fetch(`${API_BASE}/api/v1/jobs/${job.job_id}`);
+        if (response.ok) setJob(await responseJson(response));
+        else setError(`Could not refresh job status (HTTP ${response.status}).`);
+        loadJobs();
+      } catch (err) {
+        setError(err.message);
+      }
     }, 900);
     return () => clearTimeout(timer);
   }, [job]);
@@ -78,7 +102,7 @@ function App() {
           recipients,
         }),
       });
-      const data = await response.json();
+      const data = await responseJson(response);
       if (!response.ok) throw new Error(Array.isArray(data.detail) ? data.detail[0].msg : data.detail || "Unable to create job");
       setJob(data);
       setToast("Certificate job created");
@@ -97,7 +121,7 @@ function App() {
     form.append("file", file);
     try {
       const response = await fetch(`${API_BASE}/api/v1/validate-import`, { method: "POST", body: form });
-      const data = await response.json();
+      const data = await responseJson(response);
       if (!response.ok) throw new Error(data.detail || "Import failed");
       setRecipients(data.valid.length ? data.valid : [emptyRecipient()]);
       setToast(`${data.valid.length} valid, ${data.invalid.length} invalid, ${data.duplicates.length} duplicate`);
@@ -111,7 +135,7 @@ function App() {
     setVerification(null);
     try {
       const response = await fetch(`${API_BASE}/api/v1/verify/${encodeURIComponent(verifyId.trim())}`);
-      setVerification(await response.json());
+      setVerification(await responseJson(response));
     } catch {
       setVerification({ valid: false, status: "invalid" });
     }
